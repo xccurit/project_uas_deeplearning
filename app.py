@@ -4,6 +4,7 @@ import torch.nn as nn
 import numpy as np
 import pandas as pd
 import streamlit as st
+import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Prediksi Harga Pangan PIHPS", page_icon="🌾", layout="wide")
 
@@ -144,20 +145,33 @@ with col2:
                 delta=f"Rp {selisih:+,.0f} dari hari terakhir"
             )
 
-            # Grafik Gabungan Historis + Prediksi
+            # Grafik Gabungan Historis + Prediksi (Urutan Kronologis & Auto-Zoom)
             label_hist = [f"H-{14-i}" for i in range(14)]
-            label_pred = [f"Pred H+{i+1}" for i in range(hari_prediksi)]
-            df_chart = pd.DataFrame({
-                "Hari": label_hist + label_pred,
-                "Historis (Rp)": vals + [None]*hari_prediksi,
-                "Prediksi (Rp)": [None]*13 + [vals[-1]] + hasil_prediksi
-            }).set_index("Hari")
-            st.line_chart(df_chart)
+            label_pred = [f"H+{i+1}" for i in range(hari_prediksi)]
+            semua_label = label_hist + label_pred
+
+            fig1, ax1 = plt.subplots(figsize=(9, 3.8))
+            ax1.plot(range(14), vals, marker='o', label='Historis (Rp)', color='#1f77b4', linewidth=2)
+            ax1.plot(range(13, 14 + hari_prediksi), [vals[-1]] + hasil_prediksi,
+                     marker='o', linestyle='--', label='Prediksi (Rp)', color='#ff4b4b', linewidth=2)
+            ax1.set_xticks(range(len(semua_label)))
+            ax1.set_xticklabels(semua_label, rotation=45, fontsize=8)
+            ax1.set_ylabel("Harga (Rp)")
+            ax1.set_title(f"Proyeksi Harga {komoditas} ({arsitektur})")
+            ax1.grid(True, linestyle='--', alpha=0.5)
+            ax1.legend()
+            plt.tight_layout()
+            st.pyplot(fig1)
 
             # Visualisasi Attention jika memakai Transformer Kecil
             if arsitektur == "Transformer Kecil" and attn_scores is not None:
                 st.markdown("**🔍 Interpretabilitas Attention Weights (Bobot Perhatian Transformer):**")
-                df_attn = pd.DataFrame({"Hari Historis": label_hist, "Bobot Attention": attn_scores}).set_index("Hari Historis")
-                st.bar_chart(df_attn)
+                fig2, ax2 = plt.subplots(figsize=(9, 3))
+                ax2.bar(label_hist, attn_scores, color='#008080')
+                ax2.set_ylabel("Bobot Attention")
+                ax2.set_xlabel("Langkah Waktu Historis (H-14 s/d H-1)")
+                ax2.grid(axis='y', linestyle='--', alpha=0.5)
+                plt.tight_layout()
+                st.pyplot(fig2)
     except ValueError:
         st.error("Pastikan seluruh input berupa angka valid yang dipisahkan tanda koma.")
