@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
+import altair as alt
 
 st.set_page_config(page_title="Prediksi Harga Pangan PIHPS", page_icon="🌾", layout="wide")
 
@@ -145,35 +146,65 @@ with col2:
                 delta=f"Rp {selisih:+,.0f} dari hari terakhir"
             )
 
-            # Grafik Gabungan Historis + Prediksi (Urutan Kronologis & Auto-Zoom)
+            # Grafik Gabungan Historis + Prediksi (Interaktif + Urutan Kronologis + Auto-Zoom)
             label_hist = [f"H-{14-i}" for i in range(14)]
             label_pred = [f"H+{i+1}" for i in range(hari_prediksi)]
             semua_label = label_hist + label_pred
 
-            plt.style.use('dark_background')
-            fig1, ax1 = plt.subplots(figsize=(9, 3.8))
-            ax1.plot(range(14), vals, marker='o', label='Historis (Rp)', color='#1f77b4', linewidth=2)
-            ax1.plot(range(13, 14 + hari_prediksi), [vals[-1]] + hasil_prediksi,
-                     marker='o', linestyle='--', label='Prediksi (Rp)', color='#ff4b4b', linewidth=2)
-            ax1.set_xticks(range(len(semua_label)))
-            ax1.set_xticklabels(semua_label, rotation=45, fontsize=8)
-            ax1.set_ylabel("Harga (Rp)")
-            ax1.set_title(f"Proyeksi Harga {komoditas} ({arsitektur})")
-            ax1.grid(True, linestyle='--', alpha=0.5)
-            ax1.legend()
-            plt.tight_layout()
-            st.pyplot(fig1)
+            df_hist = pd.DataFrame({
+                "Hari": label_hist,
+                "Harga": vals,
+                "Kategori": "Historis"
+            })
+            df_pred = pd.DataFrame({
+                "Hari": ["H-1"] + label_pred,
+                "Harga": [vals[-1]] + hasil_prediksi,
+                "Kategori": "Prediksi"
+            })
+            df_gabungan = pd.concat([df_hist, df_pred], ignore_index=True)
+
+            chart_harga = (
+                alt.Chart(df_gabungan)
+                .mark_line(point=alt.OverlayMarkDef(size=75))
+                .encode(
+                    x=alt.X("Hari:N", sort=semua_label, title="Langkah Waktu"),
+                    y=alt.Y("Harga:Q", scale=alt.Scale(zero=False), title="Harga (Rp)"),
+                    color=alt.Color(
+                        "Kategori:N",
+                        scale=alt.Scale(domain=["Historis", "Prediksi"], range=["#38bdf8", "#ff4b4b"]),
+                        legend=alt.Legend(title="Keterangan")
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Hari:N", title="Hari"),
+                        alt.Tooltip("Kategori:N", title="Tipe"),
+                        alt.Tooltip("Harga:Q", title="Harga (Rp)", format=",.0f")
+                    ]
+                )
+                .properties(height=360, title=f"Proyeksi Harga {komoditas} ({arsitektur})")
+                .interactive()
+            )
+            st.altair_chart(chart_harga, use_container_width=True)
 
             # Visualisasi Attention jika memakai Transformer Kecil
             if arsitektur == "Transformer Kecil" and attn_scores is not None:
                 st.markdown("**🔍 Interpretabilitas Attention Weights (Bobot Perhatian Transformer):**")
-                plt.style.use('dark_background')
-                fig2, ax2 = plt.subplots(figsize=(9, 3))
-                ax2.bar(label_hist, attn_scores, color='#008080')
-                ax2.set_ylabel("Bobot Attention")
-                ax2.set_xlabel("Langkah Waktu Historis (H-14 s/d H-1)")
-                ax2.grid(axis='y', linestyle='--', alpha=0.5)
-                plt.tight_layout()
-                st.pyplot(fig2)
+                df_attn = pd.DataFrame({
+                    "Hari Historis": label_hist,
+                    "Bobot Attention": attn_scores
+                })
+                chart_attn = (
+                    alt.Chart(df_attn)
+                    .mark_bar(color="#14b8a6")
+                    .encode(
+                        x=alt.X("Hari Historis:N", sort=label_hist, title="Langkah Waktu Historis (H-14 s/d H-1)"),
+                        y=alt.Y("Bobot Attention:Q", title="Bobot Attention"),
+                        tooltip=[
+                            alt.Tooltip("Hari Historis:N", title="Hari"),
+                            alt.Tooltip("Bobot Attention:Q", title="Bobot", format=".4f")
+                        ]
+                    )
+                    .properties(height=280)
+                )
+                st.altair_chart(chart_attn, use_container_width=True)
     except ValueError:
         st.error("Pastikan seluruh input berupa angka valid yang dipisahkan tanda koma.")
