@@ -150,6 +150,7 @@ with col2:
             label_pred = [f"H+{i+1}" for i in range(hari_prediksi)]
             semua_label = label_hist + label_pred
 
+            plt.style.use('dark_background')
             fig1, ax1 = plt.subplots(figsize=(9, 3.8))
             ax1.plot(range(14), vals, marker='o', label='Historis (Rp)', color='#1f77b4', linewidth=2)
             ax1.plot(range(13, 14 + hari_prediksi), [vals[-1]] + hasil_prediksi,
@@ -166,6 +167,7 @@ with col2:
             # Visualisasi Attention jika memakai Transformer Kecil
             if arsitektur == "Transformer Kecil" and attn_scores is not None:
                 st.markdown("**🔍 Interpretabilitas Attention Weights (Bobot Perhatian Transformer):**")
+                plt.style.use('dark_background')
                 fig2, ax2 = plt.subplots(figsize=(9, 3))
                 ax2.bar(label_hist, attn_scores, color='#008080')
                 ax2.set_ylabel("Bobot Attention")
