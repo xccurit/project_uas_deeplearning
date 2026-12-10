@@ -2,7 +2,7 @@
 
 **Topik:** Prediksi Harga Komoditas Pangan Nasional Menggunakan LSTM vs Small Transformer (PIHPS)  
 **Kelompok 5 — Jurusan Teknik Informatika, Universitas Palangka Raya:**  
-Bryan Desmonda Ferdinan, Rizqullah Falah Mahendra, Tety Citra Natha, Lia Nelda, Olga Noviola Agustin
+Bryan Desmonda Ferdinan, Rizqullah Falah Mahendra, Tety Citra Natha, Olga Noviola Agustin
 
 ## Struktur Repositori
 
