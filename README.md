@@ -1,27 +1,26 @@
-# Proyek Kelompok Pengantar Algoritma Deep Learning (UAS)
+# Prediksi Harga Komoditas Pangan Nasional (PIHPS): Komparasi LSTM vs Small Transformer
 
-**Topik:** Prediksi Harga Komoditas Pangan Nasional Menggunakan LSTM vs Small Transformer (PIHPS)  
-**Kelompok 5 — Jurusan Teknik Informatika, Universitas Palangka Raya:**  
-Bryan Desmonda Ferdinan, Rizqullah Falah Mahendra, Tety Citra Natha, Olga Noviola Agustin
+**Proyek Kelompok Mata Kuliah Pengantar Algoritma Deep Learning (UTS & UAS)**  
+**Kelompok 5 — Jurusan Teknik Informatika, Universitas Palangka Raya (2026)**
+
+## Anggota Kelompok
+- **Bryan Desmonda Ferdinan** (`2330105030004`) — Ketua / Model Engineer I
+- **Rizqullah Falah Mahendra** (`2330105030016`) — Model Engineer II
+- **Tety Citra Natha** (`2330105030022`) — Data Engineer / Evaluator
+- **Olga Noviola Agustin** (`2330105030028`) — Penulis Laporan / Presenter
+
+## Deskripsi Proyek
+Sistem *deep learning* deret waktu (*time-series forecasting*) untuk memprediksi harga harian nasional komoditas **Beras Kualitas Medium I** dan **Cabai Merah Besar** berdasarkan data resmi Pusat Informasi Harga Pangan Strategis (PIHPS) Nasional dari 38 provinsi di Indonesia. Proyek ini membandingkan kinerja *baseline* **MLP Regresi (UTS)** dengan **Long Short-Term Memory (LSTM)** dan **Small Transformer** beserta *grid search hyperparameter tuning*, studi ablasi, visualisasi bobot *self-attention*, dan aplikasi web interaktif berbasis Streamlit.
 
 ## Struktur Repositori
+- `data/` : Dataset Excel PIHPS Nasional (`Beras Kualitas Medium I` & `Cabai Merah Besar`).
+- `models/` : Bobot model terlatih PyTorch (`.pth`) dan parameter *scaler* untuk inferensi.
+- `notebooks/` : Notebook Google Colab eksperimen UTS (`baseline_mlp_uts.ipynb`) dan UAS (`eksperimen_uas_lstm_vs_transformer.ipynb`).
+- `src/` : Kode sumber aplikasi antarmuka (`app.py`).
+- `reports/` : Artikel ilmiah laporan akhir (12–15 halaman), poster ilmiah A2, slide presentasi, formulir peer review, dan grafik evaluasi.
 
-* `data/` : Berisi file dataset Excel resmi PIHPS Nasional (Beras Kualitas Medium I & Cabai Merah Besar).
-* `notebooks/` : Berisi file Google Colab `.ipynb` untuk eksperimen UTS (MLP) dan UAS (LSTM vs Small Transformer, Grid Search Tuning, Studi Ablasi, dan Interpretabilitas Attention).
-* `src/` : Berisi salinan kode sumber aplikasi web interaktif (`app.py`).
-* `models/` : Berisi file bobot model terlatih `.pth` (MLP, LSTM, dan Small Transformer) beserta parameter *scaler*.
-* `reports/` : Berisi artikel ilmiah laporan akhir UAS (12–15 halaman), poster ilmiah A2, slide presentasi, formulir peer review, dan grafik evaluasi.
-* `app.py` & `requirements.txt` : Berkas utama untuk menjalankan aplikasi demo web berbasis Streamlit.
-
-## Cara Menjalankan Program
-
-### A. Replikasi Eksperimen Pelatihan (Google Colab)
-1. Buka file notebook eksperimen UAS di dalam folder `notebooks/` menggunakan Google Colab.
-2. Hubungkan Google Drive yang berisi file dataset Excel PIHPS pada folder `data/`.
-3. Jalankan seluruh sel (*cell*) secara berurutan dari atas ke bawah untuk mereplikasi pelatihan model, tabel evaluasi, grafik *attention weights*, dan penyimpanan bobot `.pth`.
-
-### B. Menjalankan Aplikasi Demo Interaktif (Streamlit)
-1. Kloning repositori ini ke komputer lokal:
+## Cara Instalasi & Menjalankan Aplikasi Demo Secara Lokal
+1. Kloning repositori ini:
    ```bash
-   git clone [https://github.com/xccurit/](https://github.com/xccurit/)[nama-repo-kelompok-5].git
+   git clone [https://github.com/mindtr0nic/](https://github.com/mindtr0nic/)[nama-repo-kelompok-5].git
    cd [nama-repo-kelompok-5]
